@@ -1,63 +1,43 @@
-# Express + React Application
+# LinkForge
 
-A web application built with **Express.js** on the server and **React.js** in the browser.
+LinkForge is a small URL shortener with a React interface and an Express API. The API stores links in memory, so links are cleared whenever the server restarts. It is a local development starter, not a durable production service.
 
-## Tech stack
+## Requirements
 
-- [Node.js](https://nodejs.org/) and npm
-- [Express.js](https://expressjs.com/) for the server and API
-- [React.js](https://react.dev/) for the user interface
+- Node.js 20 or newer (LTS recommended)
+- npm
 
-## Getting started
+## Run locally
 
-### Prerequisites
-
-- Install a current LTS version of Node.js (npm is included).
-
-### Install dependencies
-
-From the project directory, install the dependencies:
-
-```bash
+```sh
 npm install
-```
-
-### Configure environment variables
-
-If the application requires environment variables, create a `.env` file in the location expected by the server and add the required values. Do not commit secrets or local `.env` files. Document safe defaults in an `.env.example` file.
-
-### Run the application
-
-Use the scripts defined in `package.json`. A common setup provides separate development commands for the API and frontend, for example:
-
-```bash
 npm run dev
 ```
 
-If there is no root `dev` script, start the server and frontend using the scripts in their respective directories. Check each `package.json` for the exact command and local URL.
+Open the local address printed by the frontend development server. Vite proxies API requests and short-link visits to Express on port `3001`.
 
-## Project structure
+Run `npm test` to execute the API suite. For a production-style local run, use `npm run build` followed by `npm start`; Express then serves the built client and API on port `3001`.
 
-The exact layout depends on the repository. A typical separation looks like this:
+## API
 
-```text
-project/
-├── client/       # React frontend
-├── server/       # Express server and API routes
-├── package.json  # Project scripts and dependencies (if using a root package)
-└── README.md
+The API is served under `/api`:
+
+| Method and path | Behavior |
+| --- | --- |
+| `GET /api/urls` | Returns `{ "urls": [...] }` with links created during this server run. |
+| `POST /api/urls` | Accepts `{ "url": "https://example.com/path" }`; returns `201` and the created link. Invalid or non-HTTP(S) URLs return `400`. |
+| `GET /:id` | Redirects to the saved destination and increments its click count. Unknown IDs return `404`. |
+
+Example:
+
+```sh
+curl -X POST http://localhost:3001/api/urls \
+  -H 'Content-Type: application/json' \
+  -d '{"url":"https://example.com"}'
 ```
 
-## Development notes
+## Configuration and development
 
-- Keep frontend code in the React application and server/API code in the Express application.
-- Configure the frontend's API base URL for the environment where it runs.
-- Keep credentials and other secrets in environment variables.
+The server uses port `3001` by default; set `PORT` to use another port. Set `PUBLIC_BASE_URL` when generated links should use a specific public origin. Keep credentials and local settings out of Git, and never commit `.env` files.
 
-## Production
-
-Build and start commands depend on the scripts configured by the project. Review `package.json` in the root and application directories, then run the appropriate build and start scripts for your deployment environment.
-
-## License
-
-No license has been specified yet.
+Keep React UI code in `client/`, Express routes and application setup in `server/`, and automated checks in `tests/`. Use focused modules, two-space JavaScript indentation, `camelCase` for functions and variables, and `PascalCase` for React components. Add tests for URL validation, redirects, and UI behavior when changing those features.
